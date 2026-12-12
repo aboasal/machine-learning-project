@@ -7,6 +7,7 @@ env/
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
 
 # Jupyter
 .ipynb_checkpoints/
@@ -15,6 +16,10 @@ __pycache__/
 flowers/
 data/raw/
 *.zip
+*.rar
+*.tar
+*.gz
+*.7z
 
 
 # IDE & OS files
