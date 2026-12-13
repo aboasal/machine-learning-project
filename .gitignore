@@ -21,7 +21,6 @@ data/raw/
 *.gz
 *.7z
 
-
 # IDE & OS files
 .vscode/
 .idea/

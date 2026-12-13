@@ -16,17 +16,27 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 if __package__:
-    from .image_features import FEATURE_DIM, extract_flower_features
+    from .image_features import (
+        FEATURE_DIM,
+        HOG_DIM,
+        JOINT_3D_DIM,
+        extract_flower_features,
+    )
 else:
     _PART_B_DIR = Path(__file__).resolve().parent
     if str(_PART_B_DIR) not in sys.path:
         sys.path.insert(0, str(_PART_B_DIR))
-    from image_features import FEATURE_DIM, extract_flower_features
+    from image_features import (
+        FEATURE_DIM,
+        HOG_DIM,
+        JOINT_3D_DIM,
+        extract_flower_features,
+    )
 
 RANDOM_STATE = 42
 IMG_SIZE = (128, 128)
 BINS = 32
-C_VALUES = [0.01, 0.1, 1.0, 10.0, 100.0]
+C_VALUES = [0.001, 0.003, 0.005, 0.01, 0.03, 0.1, 1.0, 10.0]
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FLOWERS_DIR = PROJECT_ROOT / "flowers"
@@ -71,7 +81,10 @@ def load_and_inspect_dataset(
             feat = extract_flower_features(
                 img, img_size=img_size, bins=bins, is_rgb=False
             )
-            if feat.shape != (bins * 3,):
+            expected_dim = (
+                FEATURE_DIM if bins == BINS else bins * 6 + JOINT_3D_DIM + HOG_DIM
+            )
+            if feat.shape != (expected_dim,):
                 raise ValueError(
                     f"Unexpected feature shape {feat.shape} for {img_path}"
                 )
@@ -228,7 +241,7 @@ def tune_logistic_regression(
     for row in results:
         marker = "  <-- best" if row["C"] == best_c else ""
         print(
-            f"{row['C']:8.2f} | {row['train_acc']:10.4f} | "
+            f"{row['C']:8.3f} | {row['train_acc']:10.4f} | "
             f"{row['val_acc']:10.4f} |{marker}"
         )
     print(f"Best C: {best_c} | Best Validation Accuracy: {best_val_acc:.4f}")
@@ -350,7 +363,8 @@ def print_report_summary(
         f"test={len(splits['y_test'])} (stratified, random_state={RANDOM_STATE})"
     )
     print(
-        f"Features     : {BINS}-bin L1-normalized HSV histograms -> {FEATURE_DIM}-dim vector "
+        f"Features     : {BINS}-bin global+center Hellinger HSV + {JOINT_3D_DIM}-dim 3D HSV "
+        f"+ {HOG_DIM}-dim Hellinger HOG -> {FEATURE_DIM}-dim vector "
         f"+ StandardScaler (fit on train only)"
     )
     tuning_str = ", ".join(f"C={r['C']}:{r['val_acc']:.4f}" for r in tuning_results)
