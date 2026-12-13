@@ -71,31 +71,31 @@ BENCHMARK_ROWS = [
     },
     {
         "Part": "Part B — Images",
-        "Model": "Logistic Regression (C=0.1, HSV 96-D)",
+        "Model": "Logistic Regression (C=0.005, 660-D HSV+HOG)",
         "Type": "Supervised Classification",
         "Split (Test N)": "412 images",
-        "Primary Test Metric": "Accuracy = 48.79% (Winner)",
-        "Secondary / Trade-off": "Macro F1 = 0.4861 | Weighted F1 = 0.4872",
+        "Primary Test Metric": "Accuracy = 67.23% (Winner)",
+        "Secondary / Trade-off": "Macro F1 = 0.6735 | Weighted F1 = 0.6739",
     },
     {
         "Part": "Part B — Images",
-        "Model": "KNN Classifier (k=31, distance, manhattan)",
+        "Model": "KNN Classifier (k=9, distance, manhattan)",
         "Type": "Supervised Classification",
         "Split (Test N)": "412 images",
-        "Primary Test Metric": "Accuracy = 48.54%",
-        "Secondary / Trade-off": "Macro F1 = 0.4782 | Weighted F1 = 0.4809",
+        "Primary Test Metric": "Accuracy = 59.47%",
+        "Secondary / Trade-off": "Macro F1 = 0.5799 | Weighted F1 = 0.5851",
     },
     {
         "Part": "Part B — Images",
         "Model": "K-Means (K=5, train-mapped clusters)",
         "Type": "Unsupervised Clustering",
         "Split (Test N)": "412 images",
-        "Primary Test Metric": "Post-Map Acc = 28.40% | Silhouette = 0.0421",
-        "Secondary / Trade-off": "Macro F1 = 0.2019 (3 clusters -> dandelion)",
+        "Primary Test Metric": "Post-Map Acc = 36.65% | Test Silhouette = 0.0159",
+        "Secondary / Trade-off": "Macro F1 = 0.3177 | Weighted F1 = 0.3310 (2 clusters -> dandelion)",
     },
     {
         "Part": "Part C — Text",
-        "Model": "Logistic Regression (C=100.0, TF-IDF 5k)",
+        "Model": "Logistic Regression (C=100.0, TF-IDF max_features=5000 cap)",
         "Type": "Supervised Classification",
         "Split (Test N)": "776 messages",
         "Primary Test Metric": "Accuracy = 98.32% | Spam F1 = 0.9297",
@@ -106,7 +106,7 @@ BENCHMARK_ROWS = [
         "Model": "Linear SVM (LinearSVC, C=5.0, None)",
         "Type": "Supervised Classification",
         "Split (Test N)": "776 messages",
-        "Primary Test Metric": "Accuracy = 98.32% | Spam F1 = 0.9305 (Winner)",
+        "Primary Test Metric": "Accuracy = 98.32% | Spam F1 = 0.9305 (Slight edge)",
         "Secondary / Trade-off": "Precision = 97.75% (2 FP) | Recall = 88.78% (11 FN)",
     },
 ]
@@ -125,10 +125,10 @@ PLOT_GALLERY_GROUPS = [
     (
         "Part B — Flowers Recognition Plots",
         [
-            ("part_b_images/logreg_confusion_matrix.png", "Logistic Regression Confusion Matrix (48.79%)"),
+            ("part_b_images/logreg_confusion_matrix.png", "Logistic Regression Confusion Matrix (67.23%)"),
             ("part_b_images/knn_tuning_curve.png", "Image KNN Hyperparameter Tuning Curve"),
-            ("part_b_images/knn_confusion_matrix.png", "KNN Classifier Confusion Matrix (48.54%)"),
-            ("part_b_images/kmeans_confusion_matrix.png", "K-Means Mapped Confusion Matrix (28.40%)"),
+            ("part_b_images/knn_confusion_matrix.png", "KNN Classifier Confusion Matrix (59.47%)"),
+            ("part_b_images/kmeans_confusion_matrix.png", "K-Means Mapped Confusion Matrix (36.65%)"),
         ],
     ),
     (
@@ -455,7 +455,7 @@ def render_part_b_tab(part_status: dict) -> None:
                 img_w, img_h = pil_image.size
                 st.image(
                     pil_image,
-                    caption=f"{img_w} x {img_h} px | Mode: {pil_image.mode} | Pipeline: Resized to 128 x 128 HSV (96 bins)",
+                    caption=f"{img_w} x {img_h} px | Mode: {pil_image.mode} | Pipeline: 128 x 128 -> 660-D (192 global+center 1D Hellinger HSV + 144 joint 3D HSV + 324 HOG)",
                     width="stretch",
                 )
 
@@ -475,7 +475,7 @@ def render_part_b_tab(part_status: dict) -> None:
                 return
 
             if not classify_clicked:
-                st.info("Image verified and ready. Click **Classify Flower** to run HSV feature extraction and predict.")
+                st.info("Image verified and ready. Click **Classify Flower** to run 660-D HSV + HOG feature extraction and predict.")
                 return
 
             results = [
@@ -669,12 +669,12 @@ def render_overview_tab() -> None:
             st.caption("Outperforms Linear Regression (`R² 0.7774`) on non-linear smoker + BMI interactions.")
     with k2:
         with st.container(border=True):
-            st.metric("Part B Winner (Flowers)", "48.79% Acc", delta="LogReg C=0.1 | Macro F1 0.4861")
-            st.caption("Edges KNN (`48.54%`) and outperforms unsupervised K-Means (`28.40%`, Silh `0.0421`).")
+            st.metric("Part B Winner (Flowers)", "67.23% Acc", delta="LogReg C=0.005 | Macro F1 0.6735")
+            st.caption("660-D features (192 global + center-crop 1D Hellinger HSV + 144 joint 3D HSV + 324 HOG); beats KNN (`59.47%`) and K-Means (`36.65%`, Test Silh `0.0159`).")
     with k3:
         with st.container(border=True):
-            st.metric("Part C Winner (SMS Spam)", "0.9305 F1", delta="LinearSVC C=5.0 | 98.32% Acc")
-            st.caption("Ties LogReg on accuracy (`98.32%`), with higher recall (`88.78%` vs LogReg's `1 FP`).")
+            st.metric("Part C Slight Edge (SMS Spam)", "0.9305 F1", delta="LinearSVC C=5.0 | 98.32% Acc")
+            st.caption("Ties LogReg (`max_features=5000` cap) on accuracy (`98.32%`), with Recall `88.78%` vs. `87.76%` (`11` vs. `12` missed spam messages).")
 
     st.markdown("#### Complete Model Comparison Table")
     bench_df = pd.DataFrame(BENCHMARK_ROWS)
