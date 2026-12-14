@@ -84,7 +84,9 @@ def load_and_run_eda(
         ax.set_xlabel(col)
         ax.set_ylabel("Count")
         ax.grid(axis="y", linestyle="--", alpha=0.4)
-    fig.suptitle("Medical Insurance Dataset — Numerical & Target Distributions", fontsize=13)
+    fig.suptitle(
+        "Medical Insurance Dataset — Numerical & Target Distributions", fontsize=13
+    )
     fig.tight_layout()
     fig.savefig(hist_path, dpi=150)
     plt.close(fig)
@@ -123,9 +125,10 @@ def load_and_run_eda(
 
     target_corr = {
         k: round(float(v), 4)
-        for k, v in corr_matrix[TARGET_COL].drop(labels=[TARGET_COL]).sort_values(
-            key=lambda s: s.abs(), ascending=False
-        ).items()
+        for k, v in corr_matrix[TARGET_COL]
+        .drop(labels=[TARGET_COL])
+        .sort_values(key=lambda s: s.abs(), ascending=False)
+        .items()
     }
     stats = {
         "raw_rows": raw_rows,
@@ -411,9 +414,7 @@ def print_report_summary(
             ]
         )
     )
-    print(
-        "Exports      : " + ", ".join(str(p) for p in exported_paths.values())
-    )
+    print("Exports      : " + ", ".join(str(p) for p in exported_paths.values()))
 
 
 def main() -> None:
