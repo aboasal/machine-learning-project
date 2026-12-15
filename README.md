@@ -86,6 +86,17 @@ Launch the 3-tab Streamlit web interface:
 streamlit run gui/app.py
 ```
 
+### Bonus Tasks (Optional)
+Standalone scripts that keep the core pipelines and saved `models/` untouched:
+1. Part A — Linear Regression from scratch (NumPy batch gradient descent vs. scikit-learn):
+   ```bash
+   python part_a_numerical/bonus_linreg_scratch.py
+   ```
+2. Part B — Soft Voting ensemble (Logistic Regression + KNN vs. both base models):
+   ```bash
+   python part_b_images/bonus_voting.py
+   ```
+
 ## Team Ownership & Shared `models/` Contract
 
 All trained models and preprocessors are serialized with `joblib` into `models/`:
