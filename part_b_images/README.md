@@ -6,20 +6,19 @@
 - **Classes:** 5 flower species (`daisy`, `dandelion`, `rose`, `sunflower`, `tulip`) — `2,746` valid images total.
 - **Expected Local Path:** `flowers/` in the repository root (ignored by `.gitignore`).
 
-## Feature Pipeline (`660-D`)
-- Resize to `128×128` → global 1D Hellinger HSV (`96`) + 50% center-crop 1D Hellinger HSV (`96`) + compact `[6, 6, 4]` joint 3D Hellinger HSV (`144`) + `64×64` grayscale OpenCV HOG (`324`), followed by train-only `StandardScaler`.
-- Feature-level L1/Hellinger + L2-Hys HOG + `StandardScaler` normalization is used instead of pre-scaling raw pixels because OpenCV's HSV conversion and HOG gradient routines require `uint8` (`0–255`) pixel inputs.
+## Feature Pipeline (`512-D`)
+- Resize to `64×64` (`INTER_AREA`) → normalize pixels to `[0, 1]` (`/ 255.0`) → convert BGR to HSV → `8×8×8` joint HSV color histogram (`512` bins) with sum + square-root normalization → train-only `StandardScaler`.
 
 ## How to Run
 ```bash
-python -m part_b_images.train_logreg
-python -m part_b_images.train_knn_kmeans
+python part_b_images/train_logreg.py
+python part_b_images/train_knn_kmeans.py
 ```
 
 ## Final Test Metrics (`N=412`, `random_state=42`)
-- **Logistic Regression (`C=0.005`):** Accuracy `67.23%`, Macro F1 `0.6735`
-- **KNN Classifier (`k=9`, `distance`, `manhattan`):** Accuracy `59.47%`, Macro F1 `0.5799`
-- **K-Means (`K=5`, train-mapped):** Accuracy `36.65%`, Test Silhouette `0.0159`, Macro F1 `0.3177`
+- **Logistic Regression (`C=0.01`):** Accuracy `62.62%`, Macro F1 `0.6245`, Weighted F1 `0.6233`
+- **KNN Classifier (`k=15`, `distance`):** Accuracy `55.58%`, Macro F1 `0.5513`, Weighted F1 `0.5534`
+- **K-Means (`K=5`, train-mapped):** Accuracy `31.80%`, Train Silhouette `0.0101`, Test Silhouette `0.0068`, Macro F1 `0.2805`
 
 ## Expected `models/` Exports
 - `models/image_logreg.joblib`

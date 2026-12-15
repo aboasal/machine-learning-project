@@ -81,14 +81,10 @@ Large raw image folders are excluded from Git via `.gitignore` and must be place
 ### Part D — GUI (Mandatory)
 All trained models and preprocessors are loaded directly from `models/` via `joblib` (never retrained inside the GUI).
 
-1. Run the CLI inference smoke test across all 6 saved models:
-   ```bash
-   python -m gui.predict
-   ```
-2. Launch the 3-tab Streamlit web interface:
-   ```bash
-   streamlit run gui/app.py
-   ```
+Launch the 3-tab Streamlit web interface:
+```bash
+streamlit run gui/app.py
+```
 
 ## Team Ownership & Shared `models/` Contract
 
@@ -96,7 +92,7 @@ All trained models and preprocessors are serialized with `joblib` into `models/`
 
 | Part | Owners | Files in `models/` |
 | :--- | :--- | :--- |
-| **Part A (Numerical)** | Amr Ashour & Amr Adel | `num_linreg.joblib`, `num_knn.joblib`, `num_scaler.joblib`, `num_encoders.joblib` |
+| **Part A (Numerical)** | Amr Ashour & Amr Adel | `num_linreg.joblib`, `num_knn.joblib` *(full `Pipeline` objects with encoder + `StandardScaler`)* |
 | **Part B (Images — Preprocessing & LogReg)** | Abo Asal | `image_logreg.joblib`, `image_scaler.joblib`, `image_classes.joblib` |
 | **Part B (Images — KNN & K-Means)** | Abdelrahman | `image_knn.joblib` |
 | **Part C (Text)** | Omar Mohamed & Yasser | `text_logreg.joblib`, `text_svm.joblib`, `text_vectorizer.joblib` |

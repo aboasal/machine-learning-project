@@ -29,15 +29,7 @@ C_VALUES = [0.001, 0.01, 0.1, 1, 10]
 
 def save_cm(cm, classes, title, path):
     fig, ax = plt.subplots(figsize=(6.5, 5))
-    sns.heatmap(
-        cm,
-        annot=True,
-        fmt="d",
-        cmap="Blues",
-        xticklabels=classes,
-        yticklabels=classes,
-        ax=ax,
-    )
+    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", xticklabels=classes, yticklabels=classes, ax=ax)
     ax.set_title(title)
     ax.set_xlabel("Predicted Label")
     ax.set_ylabel("True Label")
@@ -137,12 +129,7 @@ print(f"\nTest Accuracy: {test_acc:.4f}")
 print(classification_report(y_test, y_pred, target_names=classes, digits=4))
 
 cm = confusion_matrix(y_test, y_pred)
-save_cm(
-    cm,
-    classes,
-    f"LogReg Confusion Matrix (C={best_c}, Acc={test_acc:.4f})",
-    HERE / "logreg_confusion_matrix.png",
-)
+save_cm(cm, classes, f"LogReg Confusion Matrix (C={best_c}, Acc={test_acc:.4f})", HERE / "logreg_confusion_matrix.png")
 
 # %% 6. Save model, scaler, and class list for GUI and model comparison
 joblib.dump(best_model, MODELS / "image_logreg.joblib")

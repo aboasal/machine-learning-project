@@ -1,9 +1,0 @@
-numpy
-pandas
-opencv-python
-scikit-learn
-matplotlib
-seaborn
-joblib
-streamlit
-pillow
